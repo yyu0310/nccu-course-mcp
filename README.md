@@ -15,7 +15,7 @@ this page that only you should type. Works with Claude Code and the Claude
 Desktop app (both run on your own machine). The claude.ai web app and mobile
 app can't run local MCP servers like this one, so they're not an option here.
 
-**Recommended: Claude Code with the [command line tool](#command-line-no-mcp).**
+**Recommended: Claude Code with the [CLI](#cli).**
 Claude Desktop can only use the MCP server, which puts every result straight
 into the conversation. A broad search can return 78 courses at once, and that
 can burn through your Claude usage fast. In Claude Code the agent runs the
@@ -27,7 +27,7 @@ mapping department codes to names (regenerate any time with `build_dept_codes.py
 
 ## Examples
 
-Ask in plain language. Each example below is a real query against the Fall 2026 (115-1) course catalog.
+Ask in plain language. Each example below is a real query against the Fall 2026 course catalog.
 
 **Find courses taught with industry practitioners**
 
@@ -135,7 +135,7 @@ python -m venv .venv && ./.venv/bin/pip install -e .
 claude mcp add nccu-course -- ./.venv/bin/nccu-course-mcp
 ```
 
-### Command line (no MCP)
+### CLI
 
 The same six tools also run as a plain command that prints compact JSON. Agents
 that can run shell commands, like Claude Code, can skip the MCP setup and filter

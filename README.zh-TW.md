@@ -12,7 +12,7 @@
 跟 Claude Desktop（桌面 App）都可以用，這兩個都跑在你自己的電腦上。網頁版 claude.ai
 跟手機 App 沒辦法跑本機 MCP server，所以不能用這個。
 
-**建議用 Claude Code 搭配[命令列工具](#命令列不走-mcp)。** Claude Desktop 只能用 MCP server，
+**建議用 Claude Code 搭配 [CLI](#cli)。** Claude Desktop 只能用 MCP server，
 查到的結果會整包放進對話。範圍大的查詢一次可能回 78 門課，Claude 的用量會消耗得很快。
 在 Claude Code 裡，AI 會自己下指令，先篩過結果再讀。
 
@@ -121,7 +121,7 @@ python -m venv .venv && ./.venv/bin/pip install -e .
 claude mcp add nccu-course -- ./.venv/bin/nccu-course-mcp
 ```
 
-### 命令列（不走 MCP）
+### CLI
 
 同樣 6 支工具也能直接當指令跑，輸出不加縮排的 JSON。Claude Code 這類能下指令的 AI Agent
 用這個就不必設定 MCP，還能先用 `jq` 或 `grep` 篩過再讀，比較省 token。
