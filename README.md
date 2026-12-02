@@ -19,6 +19,22 @@ Course data is fetched **live** from the public course API on every query. There
 no local course database. The only shipped data file is `dept_codes.json`, a snapshot
 mapping department codes to names (regenerate any time with `build_dept_codes.py`).
 
+## Examples
+
+Ask in plain language. Each example below is a real query against the Fall 2026 (115-1) course catalog.
+
+**Find courses taught with industry practitioners**
+
+![Find courses taught with industry practitioners](docs/images/use-case-1-practitioner-en.png)
+
+**Schedule my required courses**
+
+![Schedule my required courses](docs/images/use-case-2-required-en.png)
+
+**I intern during the day. Find electives that meet in the evening.**
+
+![Find evening electives](docs/images/use-case-4-evening-en.png)
+
 ## Tools
 
 You don't need to remember any tool name or parameter, just tell your AI agent

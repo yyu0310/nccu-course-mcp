@@ -15,6 +15,22 @@
 課程資料每次查詢都**即時**打政大公開課程 API，不存本地課程資料庫。唯一附帶的資料檔是
 `dept_codes.json`（系所代碼對中文系名的 snapshot，隨時可用 `build_dept_codes.py` 重新產生）。
 
+## 使用案例
+
+直接用講的問。以下都是對 115 學年第 1 學期課程的真實查詢結果。
+
+**我希望搜出有業師資源的課程**
+
+![我希望搜出有業師資源的課程](docs/images/use-case-1-practitioner-zh.png)
+
+**幫我排好必修課的時間**
+
+![幫我排好必修課的時間](docs/images/use-case-2-required-zh.png)
+
+**我白天要實習，幫我篩出晚上時段的選修課**
+
+![幫我篩出晚上時段的選修課](docs/images/use-case-4-evening-zh.png)
+
 ## 工具
 
 你不需要記住下面任何一支工具的名字或參數，直接跟 AI Agent 說你想查什麼（例如「幫我
