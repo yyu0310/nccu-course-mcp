@@ -1,29 +1,29 @@
 # NCCU Course MCP
 
-An MCP server for querying NCCU (National Chengchi University) course listings
-(qrysub.nccu.edu.tw) programmatically, so an AI agent or a student can search
-courses in plain language instead of fighting the web UI.
+Ask your AI agent about courses at NCCU, National Chengchi University, in plain
+language. It queries the live course catalog and checks your timetable for you.
 
-**Not sure where to start?** Paste this to your AI coding agent (Claude Code,
-Codex, etc.):
+Two ways to plug it in, pick the one for the app you use:
 
-> Install this MCP server
+| You use | You install | |
+|---|---|---|
+| **Claude Code** | the `nccu-course` CLI and a skill | Recommended |
+| Claude Desktop or another MCP client | the MCP server | The full result is pasted into the chat, so a broad search uses up your Claude usage fast |
+
+In Claude Code the agent runs the CLI, filters the JSON with `jq` or `grep`,
+and only reads what it needs. The skill tells Claude the CLI exists, so it
+reaches for it whenever you ask about NCCU courses.
+
+**Quick start:** paste this to Claude Code.
+
+> Set up this tool for me
 > https://github.com/yyu0310/nccu-course-mcp
 
 It can run every step below on its own, except one password step later in
-this page that only you should type. Works with Claude Code and the Claude
-Desktop app (both run on your own machine). The claude.ai web app and mobile
-app can't run local MCP servers like this one, so they're not an option here.
+this page that only you should type. The tool runs on your own computer, so the
+claude.ai web app and the mobile app can't use it.
 
-**Recommended: Claude Code with the [CLI](#cli).**
-Claude Desktop can only use the MCP server, which puts every result straight
-into the conversation. A broad search can return 78 courses at once, and that
-can burn through your Claude usage fast. In Claude Code the agent runs the
-command and filters the output before reading it.
-
-Course data is fetched **live** from the public course API on every query. There is
-no local course database. The only shipped data file is `dept_codes.json`, a snapshot
-mapping department codes to names (regenerate any time with `build_dept_codes.py`).
+Course data is fetched **live** from NCCU's public course API on every query.
 
 ## Examples
 
@@ -43,77 +43,97 @@ Ask in plain language. Each example below is a real query against the Fall 2026 
 
 ## Tools
 
-You don't need to remember any tool name or parameter, just tell your AI agent
-what you want (e.g. "find me courses offered by the Finance department" or
-"does this course clash with my Wednesday afternoon class"), and it picks the
-right tool on its own. This table is for anyone curious what happens under
-the hood.
+The CLI and the MCP server expose the same six tools under the same names.
+Tell your AI agent what you want, like "find me courses offered by the Finance
+department" or "does this course clash with my Wednesday afternoon class", and it
+picks the right tool and parameters on its own.
 
 | What it does | Details | When you'd reach for it | Tool name |
 |---|---|---|---|
-| School-wide flexible search | Keyword search across course names, teachers, notes, and course ids, narrowable by weekday, language, requirement kind, core-GE, or exact teacher | You don't know which department offers a course | `search_all` |
+| School-wide flexible search | Keyword search across course names, teachers, notes, and course ids, plus filters for weekday, language, required or elective, core general education, or an exact teacher | You don't know which department offers a course | `search_all` |
 | Schedule conflict check | Give a list of course ids, get back conflicts plus a weekly grid. TA session times are folded in automatically | Checking whether your picked courses collide | `check_schedule` |
-| Department code lookup | Lists every offering-unit code (departments, school-wide subjects, general ed, PE, credit programs), filterable by name | You don't know a department's code or exact name | `list_departments` |
-| Courses by department | Course list for one offering unit in one semester | You already know which department to search | `search_courses` |
+| Department code lookup | Lists codes for departments, university-wide required courses, general education, PE and credit programs, searchable by name | You don't know a department's code or exact name | `list_departments` |
+| Courses by department | All courses from one department in one semester | You already know which department to search | `search_courses` |
 | Full syllabus | Description, objectives, learning outcomes, weekly schedule | Deciding whether to take a course | `get_syllabus` |
-| Teaching ratings (optional) | A teacher's evaluation scores and written comments for the last six semesters (NCCU policy caps this window) | Checking a teacher's evaluation history, **needs your own NCCU login**, password privacy explained below | `get_course_rating` |
+| Teaching ratings, optional | A teacher's evaluation scores and written comments for the last six semesters, the longest window NCCU allows | Checking a teacher's evaluation history, **needs your own NCCU login**, password privacy explained below | `get_course_rating` |
 
-Every other tool is anonymous and needs no login, the ratings tool is the one exception.
+Only the ratings tool needs a login.
 
-Every course comes with structured fields: `slots` (parsed period list, so models
-never hand-parse strings like `三CD78`) and `note_facts` (facts mined from the
-free-text notes: TA session time, exam dates, department priority, add-restriction,
-English-taught). Each course also carries `name_en`, its official English name from
-NCCU's English course API. Query recipes and domain knowledge live in [QUERY_GUIDE.md](QUERY_GUIDE.md).
+Every course comes with structured fields. `slots` turns a time string like
+`三CD78` into `['三C','三D','三7','三8']`. `note_facts` holds facts mined from
+the free-text notes: TA session time, exam dates, department priority, add-restriction,
+English-taught. `name_en` is the official English course name from NCCU's English
+course API. Query recipes and domain knowledge live in [QUERY_GUIDE.md](QUERY_GUIDE.md).
 
 ## Install
 
-> **AI agent doing this install?** Run the command in this section yourself,
-> no need to ask the human for anything yet. Stop before the "Optional" section
-> below and read its instructions first, that section has one step you must
-> never run on the human's behalf.
+> **For AI agents running this install:** check which app you're running in and
+> follow only that path. In Claude Code, do not register the MCP server. Run the
+> commands yourself. Stop before the
+> "Optional" section below and read its instructions first, that section has one
+> step you must never run on the human's behalf.
 
-### Recommended: no clone, no venv (needs [uv](https://docs.astral.sh/uv/))
-
-Runs straight from GitHub for Claude Code.
-
-**Step 0: make sure `uvx` exists.** Run `uvx --version`. If the command is not
-found, install uv once, then load it into the current shell (the installer puts
-it in `~/.local/bin`, which is not on PATH yet):
+**Step 0, both paths: make sure [uv](https://docs.astral.sh/uv/) exists.** Run
+`uv --version`. If the command is not found, install uv once, then load it into
+the current shell. The installer puts it in `~/.local/bin`, which is not on PATH yet:
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
 source "$HOME/.local/bin/env"
 ```
 
-On Windows (PowerShell), install uv with the command below, then open a new
-PowerShell window so `uvx` is on PATH:
+On Windows, install uv in PowerShell with the command below, then open a new
+PowerShell window so `uv` is on PATH:
 
 ```powershell
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-**Step 1: register the server.**
+### Claude Code: CLI and skill
+
+**Step 1: install the CLI.**
 
 ```bash
-claude mcp add nccu-course -- uvx --from git+https://github.com/yyu0310/nccu-course-mcp nccu-course-mcp
+uv tool install git+https://github.com/yyu0310/nccu-course-mcp
 ```
 
-The first `claude mcp list` health check downloads and builds the package, so
-it can take 10 to 60 seconds. If it shows "Failed to connect" and your editor
-or GUI app launched Claude Code without the new PATH, re-register with the full
-path: `claude mcp add nccu-course -- ~/.local/bin/uvx --from git+https://github.com/yyu0310/nccu-course-mcp nccu-course-mcp`.
+This puts the `nccu-course` command in `~/.local/bin`. Check it with
+`nccu-course --help`. If uv is missing, `pipx install git+https://github.com/yyu0310/nccu-course-mcp`
+gives you the same command.
 
-### No-uv fallback: pip only
-
-Works with any Python 3.10+ (uses `pipx` to keep it isolated):
+**Step 2: install the skill.**
 
 ```bash
-pipx install git+https://github.com/yyu0310/nccu-course-mcp
-claude mcp add nccu-course -- nccu-course-mcp
+mkdir -p ~/.claude/skills/nccu-course
+curl -fsSL https://raw.githubusercontent.com/yyu0310/nccu-course-mcp/main/skills/nccu-course/SKILL.md -o ~/.claude/skills/nccu-course/SKILL.md
 ```
 
-Or add to any MCP client's config (e.g. Claude Desktop `claude_desktop_config.json`):
+On Windows PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.claude\skills\nccu-course" | Out-Null
+irm https://raw.githubusercontent.com/yyu0310/nccu-course-mcp/main/skills/nccu-course/SKILL.md -OutFile "$HOME\.claude\skills\nccu-course\SKILL.md"
+```
+
+**Step 3: restart Claude Code** and ask something like "幫我排好財管所碩一必修課的時間".
+The skill teaches Claude how to call the CLI. If the CLI is ever missing, the
+skill tells Claude to install it.
+
+To call the CLI yourself:
+
+```bash
+nccu-course search_all semester=1151 keyword=實務
+nccu-course check_schedule semester=1151 course_ids='["357013001","357041001"]'
+nccu-course search_all --help
+```
+
+Arguments are `key=value` and list arguments take JSON. `<tool> --help` prints
+the full parameters and rules for that tool, and `-v` prints request logs to stderr.
+Update later with `uv tool upgrade nccu-course-mcp`.
+
+### Claude Desktop and other MCP clients
+
+Add this to the client's MCP config. For Claude Desktop that's `claude_desktop_config.json`:
 
 ```json
 {
@@ -126,37 +146,26 @@ Or add to any MCP client's config (e.g. Claude Desktop `claude_desktop_config.js
 }
 ```
 
+The first launch downloads and builds the package, so it can take 10 to 60
+seconds. If the client can't find `uvx`, use the full path `~/.local/bin/uvx`.
+
 ### From source
 
 ```bash
 git clone https://github.com/yyu0310/nccu-course-mcp && cd nccu-course-mcp
 python -m venv .venv && ./.venv/bin/pip install -e .
 ./.venv/bin/python src/nccu_course_mcp/test_server.py   # live self-test
-claude mcp add nccu-course -- ./.venv/bin/nccu-course-mcp
+./.venv/bin/nccu-course --help
 ```
 
-### CLI
-
-The same six tools also run as a plain command that prints compact JSON. Agents
-that can run shell commands, like Claude Code, can skip the MCP setup and filter
-results with `jq` or `grep` before reading them, which saves tokens.
-
-```bash
-uvx --from git+https://github.com/yyu0310/nccu-course-mcp nccu-course search_all semester=1151 keyword=實務
-nccu-course check_schedule semester=1151 course_ids='["357013001","357041001"]'
-nccu-course --help
-```
-
-Arguments are `key=value`, list arguments take JSON, and `-v` prints request logs to stderr.
-
-## Optional: course ratings (`get_course_rating`)
+## Optional: course ratings with `get_course_rating`
 
 Every other tool is anonymous and needs nothing set up. `get_course_rating` is
 the one exception: NCCU only shows a teacher's rating history to logged-in
-students, so this tool needs your own NCCU login. Skip this whole section if
-you don't need it, everything else works unaffected.
+students, so this tool needs your own NCCU login. Skip this section if you
+don't want ratings.
 
-### Step 1 (you do this yourself, not your AI agent)
+### Step 1: do this yourself in your own terminal
 
 Save your NCCU portal password to your computer's credential store, once.
 **If an AI agent is helping you install this, do not let it run this command
@@ -166,20 +175,26 @@ or type your password for you.** Open your own terminal and run it yourself:
 uv run --with keyring python -c "import keyring; keyring.set_password('nccu-ldap', '<your student id>', input())"
 ```
 
-(`uv run --with keyring` fetches `keyring` for this one command, so nothing
-needs installing first. It needs the `uv` from the Install section.)
+This command fetches `keyring` for this one run and only needs the `uv` from the
+Install section.
 
-It will ask for your password and hide what you type. This uses `keyring`,
-which is verified on macOS (Keychain) and Windows 11 (Credential Manager).
-Linux (Secret Service) should work the same way in theory, but I haven't
-tested it. Your password never touches disk in plaintext and
+It will ask for your password and hide what you type. `keyring` is verified on
+the macOS Keychain and the Windows 11 Credential Manager. I haven't tested Linux
+Secret Service. Your password never touches disk in plaintext and
 is never logged, by this tool or by whatever agent is helping you set it up.
 
-### Step 2 (your AI agent can do this for you)
+### Step 2: your AI agent can do this for you
 
-Tell it your student ID (not a secret, just needed to know whose tracking
-list to use) and have it set `NCCU_STUDENT_ID` wherever the server runs, for
-example in the MCP client config:
+Tell it your student ID and have it set `NCCU_STUDENT_ID`. The tool uses the ID
+to find your course tracking list.
+
+With the CLI in Claude Code, add it to your shell profile, then restart Claude Code:
+
+```bash
+echo 'export NCCU_STUDENT_ID=<your student id>' >> ~/.zshrc
+```
+
+With the MCP server, put it in the client config:
 
 ```json
 {
@@ -195,8 +210,6 @@ example in the MCP client config:
 
 ## Notes
 
-- The upstream server uses legacy TLS renegotiation. The client enables
-  `OP_LEGACY_SERVER_CONNECT` to connect.
 - Broad queries are capped at 500 rows upstream, so queries are always scoped per
   department.
 - Uses only NCCU's public course catalog and requires no login, except for the
@@ -204,5 +217,5 @@ example in the MCP client config:
 
 ## Further reading
 
-New to Claude Code itself, not just this tool? [claude-code-security-starter](https://github.com/yyu0310/claude-code-security-starter)
-is a starter pack of CLAUDE.md rules and hooks that block credential leaks before they happen, a good first project to install.
+For Claude Code itself, see [claude-code-security-starter](https://github.com/yyu0310/claude-code-security-starter),
+a starter pack of CLAUDE.md rules and hooks that block credential leaks before they happen.

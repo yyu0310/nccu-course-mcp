@@ -123,6 +123,11 @@ def run():
     with redirect_stderr(io.StringIO()):
         assert cli.main(["search_courses", "semester=1151", "dept=不存在系"]) == 1
         assert cli.main(["nope"]) == 2
+    for name in cli.TOOLS:  # 每支工具的 --help 要印出跟 MCP 一樣的完整說明
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            assert cli.main([name, "--help"]) == 0
+        assert buf.getvalue().startswith(name + "(") and len(buf.getvalue()) > 50, name
 
     print(f"✅ 全過。357 回 {r['count']} 門；『個案』篩後 {rk['count']} 門 = "
           + "、".join(c["name"] for c in rk["courses"])

@@ -3,8 +3,10 @@
 Usage: nccu-course <tool> key=value ...
   nccu-course search_all semester=1151 keyword=實務
   nccu-course check_schedule semester=1151 course_ids='["357013001","357041001"]'
+  nccu-course search_all --help     full parameters and rules for one tool
 List arguments take JSON. Add -v to see request logs on stderr.
 """
+import inspect
 import json
 import logging
 import sys
@@ -27,6 +29,9 @@ def main(argv: list[str] | None = None) -> int:
     if tool is None:
         print(f"unknown tool {argv[0]!r}. Tools: {', '.join(TOOLS)}", file=sys.stderr)
         return 2
+    if any(a in ("-h", "--help") for a in argv[1:]):  # same text MCP clients get as the tool description
+        print(f"{argv[0]}{inspect.signature(tool)}\n\n{inspect.getdoc(tool)}")
+        return 0
     kw = {}
     for a in argv[1:]:
         k, sep, v = a.partition("=")
