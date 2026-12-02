@@ -117,6 +117,19 @@ python -m venv .venv && ./.venv/bin/pip install -e .
 claude mcp add nccu-course -- ./.venv/bin/nccu-course-mcp
 ```
 
+### 命令列（不走 MCP）
+
+同樣 6 支工具也能直接當指令跑，輸出不加縮排的 JSON。Claude Code 這類能下指令的 AI Agent
+用這個就不必設定 MCP，還能先用 `jq` 或 `grep` 篩過再讀，比較省 token。
+
+```bash
+uvx --from git+https://github.com/yyu0310/nccu-course-mcp nccu-course search_all semester=1151 keyword=實務
+nccu-course check_schedule semester=1151 course_ids='["357013001","357041001"]'
+nccu-course --help
+```
+
+參數寫成 `key=value`，清單參數用 JSON，加 `-v` 會把請求 log 印到 stderr。
+
 ## 選用功能：自動化查課程評價（`get_course_rating`）
 
 其餘工具一律匿名，不需任何設定。`get_course_rating` 是唯一例外：政大只對登入學生

@@ -112,6 +112,17 @@ def run():
         S.get_syllabus("https://evil.example.com/x.html"); assert False, "外部 URL 應被擋"
     except ValueError:
         pass
+    # 8b. CLI（2026-12-03）：輸出緊湊 JSON、list 參數吃 JSON、錯誤回非 0
+    import io, json
+    from contextlib import redirect_stdout, redirect_stderr
+    from nccu_course_mcp import cli
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        assert cli.main(["check_schedule", "semester=1151", 'course_ids=["357013001","357041001"]']) == 0
+    assert json.loads(buf.getvalue())["ok"] is True and "\n " not in buf.getvalue()
+    with redirect_stderr(io.StringIO()):
+        assert cli.main(["search_courses", "semester=1151", "dept=不存在系"]) == 1
+        assert cli.main(["nope"]) == 2
 
     print(f"✅ 全過。357 回 {r['count']} 門；『個案』篩後 {rk['count']} 門 = "
           + "、".join(c["name"] for c in rk["courses"])

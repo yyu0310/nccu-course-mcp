@@ -37,6 +37,7 @@
   - `server.py`：FastMCP 入口，六個工具 `search_all` / `check_schedule` / `list_departments` / `search_courses` / `get_syllabus` / `get_course_rating`；`_resolve_dept`/`_level` 系名解析
   - `rate.py`：登入、追蹤清單、評價頁與文字意見解析，只供 `get_course_rating` 使用（資料流見下方「評量工具資料流」）
   - `build_dept_codes.py`：掃 live 重建 `dept_codes.json`（含系名字典種子）
+  - `cli.py`：`nccu-course` 指令（2026-12-03），`<工具名> key=value` 直接呼叫 server 的 6 支工具函式，輸出緊湊 JSON；預設把 log 壓到 WARNING（AI 跑 Bash 也會讀 stderr），`-v` 打開
   - `test_server.py`：功能自測（實打 live）
 
 ## 工具（v2，2026-07-18 高彈性改版）

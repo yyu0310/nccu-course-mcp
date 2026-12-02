@@ -129,6 +129,20 @@ python -m venv .venv && ./.venv/bin/pip install -e .
 claude mcp add nccu-course -- ./.venv/bin/nccu-course-mcp
 ```
 
+### Command line (no MCP)
+
+The same six tools also run as a plain command that prints compact JSON. Agents
+that can run shell commands, like Claude Code, can skip the MCP setup and filter
+results with `jq` or `grep` before reading them, which saves tokens.
+
+```bash
+uvx --from git+https://github.com/yyu0310/nccu-course-mcp nccu-course search_all semester=1151 keyword=實務
+nccu-course check_schedule semester=1151 course_ids='["357013001","357041001"]'
+nccu-course --help
+```
+
+Arguments are `key=value`, list arguments take JSON, and `-v` prints request logs to stderr.
+
 ## Optional: course ratings (`get_course_rating`)
 
 Every other tool is anonymous and needs nothing set up. `get_course_rating` is

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nccu-course-mcp"
-version = "0.2.2"
+version = "0.3.0"
 description = "MCP server for querying NCCU course listings (qrysub.nccu.edu.tw)"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -13,6 +13,7 @@ dependencies = ["mcp>=1.2.0,<2", "requests>=2.31.0", "beautifulsoup4>=4.12.0", "
 
 [project.scripts]
 nccu-course-mcp = "nccu_course_mcp.server:main"
+nccu-course = "nccu_course_mcp.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/nccu_course_mcp"]
