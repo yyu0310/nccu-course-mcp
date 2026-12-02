@@ -6,7 +6,7 @@ Six tools, five of them anonymous and needing no setup: `search_all`, `check_sch
 
 ## Docs
 
-- [README.md](README.md): what this is, the six tools, install (including an AI-driven install path), the optional rating tool's setup
+- [README.md](README.md): what this is, the six tools, install (including an AI-driven install path), the optional rating tool's setup, and the `nccu-course` CLI
 - [README.zh-TW.md](README.zh-TW.md): Traditional Chinese version of the above
 - [QUERY_GUIDE.md](QUERY_GUIDE.md): query recipes and NCCU course-selection domain knowledge (semester codes, department code scheme, common pitfalls)
 - [AGENTS.md](AGENTS.md): context for AI assistants working on this repo's code, file layout, and known gotchas

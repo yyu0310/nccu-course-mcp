@@ -1,4 +1,4 @@
-# AGENTS.md — NCCU Course MCP
+# AGENTS.md: NCCU Course MCP
 
 Context for AI assistants working on this repo.
 
@@ -25,10 +25,11 @@ docstring by string concatenation (`"""...""" + X`): it silently becomes
 ## Layout
 
 - `src/nccu_course_mcp/server.py`: FastMCP entry (`main()`), the six tools, dept resolution.
-- `src/nccu_course_mcp/client.py` — legacy-TLS HTTP session, `search_raw()`, `normalize()`, `fetch_syllabus()`.
+- `src/nccu_course_mcp/client.py`: legacy-TLS HTTP session, `search_raw()`, `normalize()`, `fetch_syllabus()`. Each query also hits the English endpoint `/course/en/` to fill `name_en`.
+- `src/nccu_course_mcp/cli.py`: `nccu-course` command, `<tool> key=value ...` calls the six tool functions and prints compact JSON. Logs stay off unless `-v`.
 - `src/nccu_course_mcp/rate.py`: login, tracking-list add/read/delete, rating-page fetch and parse. Backs `get_course_rating` only, every other tool ignores it.
-- `src/nccu_course_mcp/dept_codes.json` — department code↔name snapshot (loaded at import).
-- `src/nccu_course_mcp/build_dept_codes.py` — regenerate the snapshot by scanning live.
+- `src/nccu_course_mcp/dept_codes.json`: department code↔name snapshot (loaded at import).
+- `src/nccu_course_mcp/build_dept_codes.py`: regenerate the snapshot by scanning live.
 - `src/nccu_course_mcp/test_server.py`: functional self-test (hits live API); the `get_course_rating` section skips itself when `NCCU_STUDENT_ID` is unset.
 
 ## Run / test
