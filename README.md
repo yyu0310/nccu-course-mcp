@@ -15,6 +15,12 @@ this page that only you should type. Works with Claude Code and the Claude
 Desktop app (both run on your own machine). The claude.ai web app and mobile
 app can't run local MCP servers like this one, so they're not an option here.
 
+**Recommended: Claude Code with the [command line tool](#command-line-no-mcp).**
+Claude Desktop can only use the MCP server, which puts every result straight
+into the conversation. A broad search can return 78 courses at once, and that
+can burn through your Claude usage fast. In Claude Code the agent runs the
+command and filters the output before reading it.
+
 Course data is fetched **live** from the public course API on every query. There is
 no local course database. The only shipped data file is `dept_codes.json`, a snapshot
 mapping department codes to names (regenerate any time with `build_dept_codes.py`).

@@ -12,6 +12,10 @@
 跟 Claude Desktop（桌面 App）都可以用，這兩個都跑在你自己的電腦上。網頁版 claude.ai
 跟手機 App 沒辦法跑本機 MCP server，所以不能用這個。
 
+**建議用 Claude Code 搭配[命令列工具](#命令列不走-mcp)。** Claude Desktop 只能用 MCP server，
+查到的結果會整包放進對話。範圍大的查詢一次可能回 78 門課，Claude 的用量會消耗得很快。
+在 Claude Code 裡，AI 會自己下指令，先篩過結果再讀。
+
 課程資料每次查詢都**即時**打政大公開課程 API，不存本地課程資料庫。唯一附帶的資料檔是
 `dept_codes.json`（系所代碼對中文系名的 snapshot，隨時可用 `build_dept_codes.py` 重新產生）。
 
