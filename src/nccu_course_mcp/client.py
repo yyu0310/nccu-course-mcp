@@ -17,6 +17,7 @@ from urllib3.util.ssl_ import create_urllib3_context
 
 log = logging.getLogger("nccu_course")
 BASE = "https://es.nccu.edu.tw/course/zh-TW"
+BASE_EN = "https://es.nccu.edu.tw/course/en"  # 同 API 英文版，只拿官方英文課名
 OP_LEGACY_SERVER_CONNECT = 0x4
 
 
@@ -54,7 +55,8 @@ def query_raw(semester: str, keyword: str = "", dp3: str = "", week: str = "", l
         parts.append(f":week={week}")
     if lan:
         parts.append(f":lan={lan}")
-    url = BASE + "/" + quote(" ".join(parts) + " ") + "/"
+    path = "/" + quote(" ".join(parts) + " ") + "/"
+    url = BASE + path
     log.info("GET %s", url)
     r = _session.get(url, timeout=20)
     r.raise_for_status()
@@ -62,7 +64,29 @@ def query_raw(semester: str, keyword: str = "", dp3: str = "", week: str = "", l
     log.info("  <- %d 門課", len(data))
     if not isinstance(data, list):
         raise ValueError(f"預期陣列，收到 {type(data).__name__}: {str(data)[:120]}")
+    _attach_english_names(data, BASE_EN + path)
     return data
+
+
+def _attach_english_names(data: list[dict], url: str) -> None:
+    """英文端點吃同一組查詢、回同一批課（實測 2026-12-03），按課號把英文課名塞進 subNamEn。
+    英文端點失敗只記 log，不影響中文結果。"""
+    if not data:
+        return
+    try:
+        log.info("GET %s", url)
+        r = _session.get(url, timeout=20)
+        r.raise_for_status()
+        rows = r.json()
+        if not isinstance(rows, list):
+            raise ValueError(f"預期陣列，收到 {type(rows).__name__}")
+        en = {c.get("subNum"): c.get("subNam") or "" for c in rows if isinstance(c, dict)}  # 未知路徑會回 200＋null 欄位
+    except Exception as e:  # ponytail: 英文課名是加值欄位，失敗就留空
+        log.warning("  英文課名抓取失敗，name_en 留空: %s", e)
+        return
+    for c in data:
+        c["subNamEn"] = en.get(c.get("subNum"), "")
+    log.info("  <- 英文課名 %d/%d 門對上", sum(1 for c in data if c["subNamEn"]), len(data))
 
 
 def search_raw(semester: str, dept_code: str) -> list[dict]:
@@ -123,6 +147,7 @@ def normalize(c: dict) -> dict:
     out = {
         "course_id": c.get("subNum", ""),        # 課號(含班次尾碼)
         "name": c.get("subNam", ""),             # 課名
+        "name_en": c.get("subNamEn", ""),        # 官方英文課名（英文端點抓不到時為空字串）
         "teacher": c.get("teaNam", ""),          # 授課教師
         "time": c.get("subTime", ""),            # 上課時間 例 二234
         "slots": parse_slots(c.get("subTime", "")),  # 結構化節次 ['二2','二3','二4']，衝堂判斷用

@@ -1,4 +1,4 @@
-"""NCCU Course MCP — 政大選課查詢 MCP server。
+"""NCCU Course MCP：政大選課查詢 MCP server。
 
 Live-only：課程一律即時打 es.nccu.edu.tw，不存本地課程 DB。
 唯一靜態資產 dept_codes.json（系所代碼↔中文名 snapshot），供系名解析用；
@@ -78,7 +78,7 @@ def list_departments(query: str = "") -> list[dict]:
     ★選課常識（先看）: 大一大二全校共同必修（經濟學/統計學/初級會計學/微積分/大學英文…）
     不掛在各系代碼下，而掛在「整開」科目代碼（課號 000 開頭）；通識掛 2S1-2S8、體育必修
     6S1、適應體育 6S3、輔系專班 3S1-3S8、學分學程 P01-P79。查系代碼找不到某門課時，
-    十之八九是它其實掛在這些共同單位下——改用 search_all(keyword=課名) 全校搜最快。
+    十之八九是它其實掛在這些共同單位下，改用 search_all(keyword=課名) 全校搜最快。
 
     回傳型別是 list[dict]（不是包在物件裡）。每筆: code(三碼，可含字母如 2S4/P53/ZU1)、
     name(中文名)、level(大學部/研究所/學程/整開/通識/校級選修/體育課程…)、course_count。
@@ -100,7 +100,7 @@ def search_courses(semester: str, dept: str, keyword: str = "") -> dict:
       keyword:  選填。以關鍵字篩課名/教師/備註（如『交易』『個案』）。
 
     回傳: {semester, dept_code, dept_name, count, courses:[...]}。每門課欄位同 search_all
-    （course_id/name/teacher/time/slots/credits(數字)/kind/target/classroom/language/
+    （course_id/name/name_en/teacher/time/slots/credits(數字)/kind/target/classroom/language/
     core_ge/note/note_facts/remain_url/syllabus_url），note_facts 見 search_all 說明。
     要跨單位搜、或不確定課掛哪個單位，用 search_all；本工具限單一單位。
     """
@@ -138,13 +138,14 @@ def search_all(semester: str, keyword: str = "", week: str = "", language: str =
                 非通識課的此欄位也是'否'，不限單位會混入全校非通識課。
       teacher:  教師名（含合開課），會自動兼作伺服器端關鍵字，可單獨使用。
 
-    keyword 與 dept 至少給一個（teacher 也算 keyword），否則報錯——無條件廣域查詢會被
+    keyword 與 dept 至少給一個（teacher 也算 keyword），否則報錯，無條件廣域查詢會被
     伺服器 500 筆截斷，得到的是不完整的假象。
 
     回傳 {count, truncated, warnings, courses:[...]}。truncated=True 表示伺服器端撈取命中
     500 筆上限，本地過濾後的結果「不完整」，請加條件縮小再查。
-    每門課的欄位: course_id/name/teacher/time/slots(結構化節次)/credits(數字)/kind/target/
+    每門課的欄位: course_id/name/name_en/teacher/time/slots(結構化節次)/credits(數字)/kind/target/
     classroom/language/core_ge/note/note_facts/matched/remain_url/syllabus_url。
+    - name_en: 官方英文課名，回答英文使用者時用它；抓不到時為空字串，改用 name。
     - matched: 這筆命中關鍵字的欄位（name/teacher/note/course_id），過濾雜訊用。
     - note_facts 只在備註有料時出現，用 .get('note_facts', {}) 存取。內含:
       ta_time(實習課節次)/exam(會考日)/priority(優先/灌檔系所)/restriction(限修班級)/

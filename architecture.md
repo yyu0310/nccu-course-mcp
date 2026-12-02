@@ -1,4 +1,4 @@
-# NCCU Course MCP — 架構
+# NCCU Course MCP：架構
 
 政大選課查詢（qrysub.nccu.edu.tw）的 MCP server，讓 AI／學生程式化查課。
 
@@ -20,7 +20,7 @@
 
 - 查詢代碼的權威來源是 qrysub 前端靜態檔 `https://qrysub.nccu.edu.tw/assets/api/unit.json`（單位樹：L1=院級 17 個、L2=學制/群組、L3=dp3 代碼）。`build_dept_codes.py` 掃整棵樹＋live 驗證有課才收錄；手維 NAME 字典僅備援。
 - 一般系所：三碼數字，首碼=學院、**dp3 = 課號前 3 碼 = 系所碼**。例：財管 大學部 307、研究所 357。
-- **例外（2026-07-17 修的盲區）：dp3 ≠ 課號前 3 碼的三個特殊 L1**——
+- **例外（2026-07-17 修的盲區）：dp3 ≠ 課號前 3 碼的三個特殊 L1**：
   - 整開/通識/校級選修（L1=01）：dp3 是科目代碼（107=經濟學、113=初級會計學、2S4=社會科學類通識），課號卻是 000 開頭。全校/全院共同課（大一經濟學 16 班等）全掛這裡。
   - 輔系專班/學分學程專班（L1=02）：3S1-3S8 輔系、P01-P79 學分學程。
   - 體育/全民國防（L1=03）：6S1 體育必修、6S2 體育選修、6S3 適應體育、7S1 全民國防。
@@ -32,12 +32,12 @@
 
 - `pyproject.toml`：套件與依賴（`mcp>=1.2.0,<2`、`requests`、`beautifulsoup4`、`keyring`），入口指令 `nccu-course-mcp`；`mcp<2` 的原因見 AGENTS.md Gotchas
 - `src/nccu_course_mcp/`
-  - `client.py` — legacy-SSL session ＋ `search_raw()`（打 API）＋ `normalize()`（欄位正規化）
+  - `client.py`：legacy-SSL session ＋ `search_raw()`（打 API）＋ `normalize()`（欄位正規化）
   - `dept_codes.json`：開課單位代碼 snapshot（2026-07-17 全樹重掃，218 個代碼），server 載入用
   - `server.py`：FastMCP 入口，六個工具 `search_all` / `check_schedule` / `list_departments` / `search_courses` / `get_syllabus` / `get_course_rating`；`_resolve_dept`/`_level` 系名解析
   - `rate.py`：登入、追蹤清單、評價頁與文字意見解析，只供 `get_course_rating` 使用（資料流見下方「評量工具資料流」）
-  - `build_dept_codes.py` — 掃 live 重建 `dept_codes.json`（含系名字典種子）
-  - `test_server.py` — 功能自測（實打 live）
+  - `build_dept_codes.py`：掃 live 重建 `dept_codes.json`（含系名字典種子）
+  - `test_server.py`：功能自測（實打 live）
 
 ## 工具（v2，2026-07-18 高彈性改版）
 
@@ -49,9 +49,11 @@
 
 正規化欄位新增：`slots`（parse_slots 解「三CD78」→ ['三C','三D','三7','三8']）、`core_ge`（核心通識 是/否）、`note_facts`（mine_note 抽備註：ta_time/exam/priority/no_add/english_taught/has_ta_session）。
 
+英文課名（2026-12-03）：`query_raw` 查完中文端點，再用同一組查詢打英文端點 `es.nccu.edu.tw/course/en/`，按課號併入 `name_en`。兩端點回同一批課（實測 5 種查法全對上），多一次請求約 0.1 秒；英文端點失敗只記 warning，`name_en` 留空。
+
 ### 縮小強弱模型差距的設計（2026-07-18）
 
-原則：模型會做錯的事下沉成工具保證——時間解析（slots）、備註暗雷（note_facts）、衝堂判斷（check_schedule）、截斷警示（truncated）全部決定性計算；查詢指南寫進 docstring（所有 MCP client 都看得到）；QUERY_GUIDE.md 是給人與讀 repo 的 agent 的鏡像文件。
+原則：模型會做錯的事下沉成工具保證：時間解析（slots）、備註暗雷（note_facts）、衝堂判斷（check_schedule）、截斷警示（truncated）全部決定性計算；查詢指南寫進 docstring（所有 MCP client 都看得到）；QUERY_GUIDE.md 是給人與讀 repo 的 agent 的鏡像文件。
 
 ### 查詢文法（逆向 qrysub main JS 的 getData()，2026-07-18）
 

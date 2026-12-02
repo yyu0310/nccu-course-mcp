@@ -57,7 +57,8 @@ Every other tool is anonymous and needs no login, the ratings tool is the one ex
 Every course comes with structured fields: `slots` (parsed period list, so models
 never hand-parse strings like `三CD78`) and `note_facts` (facts mined from the
 free-text notes: TA session time, exam dates, department priority, add-restriction,
-English-taught). Query recipes and domain knowledge live in [QUERY_GUIDE.md](QUERY_GUIDE.md).
+English-taught). Each course also carries `name_en`, its official English name from
+NCCU's English course API. Query recipes and domain knowledge live in [QUERY_GUIDE.md](QUERY_GUIDE.md).
 
 ## Install
 

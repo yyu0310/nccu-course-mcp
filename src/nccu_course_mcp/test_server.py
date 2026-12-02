@@ -24,6 +24,10 @@ def run():
     assert r["count"] == len(r["courses"]) > 0
     c0 = r["courses"][0]
     assert c0["course_id"] and c0["name"] and c0["teacher"], f"欄位缺: {c0}"
+    # 2b. 英文課名從英文端點按課號併入（2026-12-03）
+    eco_en = [c for c in r["courses"] if c["course_id"] == "357013001"][0]["name_en"]
+    assert eco_en == "Econometrics", f"name_en 錯: {eco_en!r}"
+    assert all(c["name_en"] for c in r["courses"]), "357 有課沒對上英文名"
     # 5. keyword 篩選有效且為子集
     rk = S.search_courses("1151", "357", keyword="個案")
     assert rk["count"] <= r["count"]
