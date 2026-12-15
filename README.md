@@ -217,7 +217,5 @@ With the MCP server, put it in the client config:
 
 ## Further reading
 
-To search the NCCU library catalog for books, papers and newspapers, see [nccu-library-mcp](https://github.com/yyu0310/nccu-library-mcp).
-
 For Claude Code itself, see [claude-code-security-starter](https://github.com/yyu0310/claude-code-security-starter),
 a starter pack of CLAUDE.md rules and hooks that block credential leaks before they happen.

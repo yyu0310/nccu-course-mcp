@@ -197,7 +197,5 @@ echo 'export NCCU_STUDENT_ID=<你的學號>' >> ~/.zshrc
 
 ## 延伸閱讀
 
-要查政大圖書館的書、論文和報紙，可以用 [nccu-library-mcp](https://github.com/yyu0310/nccu-library-mcp)。
-
 Claude Code 本身的設定可以參考 [claude-code-security-starter](https://github.com/yyu0310/claude-code-security-starter)，
 是一份 CLAUDE.md 規則＋hooks 的起手式，在憑證外洩發生前就攔下來。
